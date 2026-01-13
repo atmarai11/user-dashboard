@@ -1,0 +1,11 @@
+@import "../../../../src/assets/styles/main";
+
+.btn-back {
+    background-color: #eaf0ff;
+    border-color: #eaf0ff;
+    font-weight: 500;
+
+    &:hover{
+        border-color: #0d6efd;
+    }
+}

@@ -1,0 +1,89 @@
+<div class="container mt-4">
+    <h3 class="mb-3">Users</h3>
+    <div class="mb-2">
+        <button class="btn btn-outline-primary btn-sm me-2" [class.active]="viewType === 'table'"
+            (click)="changeView('table')">
+            Table View
+        </button>
+
+        <button class="btn btn-outline-primary btn-sm" [class.active]="viewType === 'card'"
+            (click)="changeView('card')">
+            Card View
+        </button>
+    </div>
+
+    <div class="search-bar mb-3">
+        <input type="text" class="form-control" placeholder="Search by name or email..." [formControl]="searchControl">
+        <i class="bi bi-search"></i>
+    </div>
+
+
+    <!-- Loading -->
+    <div *ngIf="userService.loading$ | async" class="text-center my-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2">Loading users...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="userService.error$ | async" class="alert alert-danger">
+        {{ userService.error$ | async }}
+    </div>
+
+    <!-- User Table -->
+    <table *ngIf="viewType === 'table' && !(userService.loading$ | async)" class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Company</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr *ngFor="let user of filteredUsers | slice:(page-1)*pageSize:(page*pageSize)"
+                [routerLink]="['/user', user.id]" [queryParams]="{ search: searchControl.value }"
+                style="cursor: pointer">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.company?.name }}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div *ngIf="viewType === 'card' && !(userService.loading$ | async)" class="row gy-3 gx-3">
+        <div class="col-lg-4 col-md-6" *ngFor="let user of filteredUsers | slice:(page-1)*pageSize:(page*pageSize)">
+            <div class="card h-100" [routerLink]="['/user', user.id]" [queryParams]="{ search: searchControl.value }"
+                style="cursor:pointer">
+                <!-- <div class="card-body">
+                    <h5 class="card-title">{{ user.name }}</h5>
+                    <p class="card-text mb-1">{{ user.email }}</p>
+                    <small class="text-muted">{{ user.company?.name }}</small>
+                </div> -->
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="detail-wrapper">
+                            <h5>Name</h5>
+                            <p>{{ user.name }}</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="detail-wrapper">
+                            <h5>Email</h5>
+                            <p>{{ user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="detail-wrapper">
+                            <h5>Company</h5>
+                            <p>{{ user.company?.name }}</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <ngb-pagination *ngIf="filteredUsers.length > pageSize" [(page)]="page" [pageSize]="pageSize"
+        [collectionSize]="filteredUsers.length" class="d-flex justify-content-center mt-3"> </ngb-pagination>
+
+</div>
